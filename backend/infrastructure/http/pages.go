@@ -22,6 +22,9 @@ func RegisterPublicPages(server *echo.Echo, root string) error {
 	index := filepath.Join(root, "index.html")
 	server.File("/", index)
 	server.File("/portfolio", index)
+	server.Match([]string{http.MethodGet, http.MethodHead}, "/archive", func(c echo.Context) error {
+		return c.String(http.StatusGone, "This page has been permanently removed.")
+	})
 	server.File("/sitemap.xml", filepath.Join(root, "sitemap.xml"))
 	server.File("/robots.txt", filepath.Join(root, "robots.txt"))
 	server.File("/favicon.png", filepath.Join(root, "favicon.png"))

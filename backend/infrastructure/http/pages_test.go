@@ -11,6 +11,33 @@ import (
 	"github.com/labstack/echo/v4"
 )
 
+func TestRetiredArchiveReturnsGone(t *testing.T) {
+	root := t.TempDir()
+	if err := os.WriteFile(filepath.Join(root, "index.html"), []byte("home page"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	server, err := NewServer(&Handler{}, root, "")
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	for _, method := range []string{http.MethodGet, http.MethodHead} {
+		t.Run(method, func(t *testing.T) {
+			response := httptest.NewRecorder()
+			server.ServeHTTP(response, httptest.NewRequest(method, "/archive?source=old-link", nil))
+			if response.Code != http.StatusGone {
+				t.Fatalf("archive status = %d, want %d", response.Code, http.StatusGone)
+			}
+		})
+	}
+
+	response := httptest.NewRecorder()
+	server.ServeHTTP(response, httptest.NewRequest(http.MethodGet, "/", nil))
+	if response.Code != http.StatusOK || response.Body.String() != "home page" {
+		t.Fatalf("home response = (%d, %q), want (200, %q)", response.Code, response.Body.String(), "home page")
+	}
+}
+
 func TestRegisterPublicPagesRedirectsLegacyArticleURLs(t *testing.T) {
 	root := t.TempDir()
 	page := publicPage{
