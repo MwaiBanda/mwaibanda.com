@@ -17,3 +17,4 @@ type Service struct {
 func GetInstance(repository article.Repository) *Service {
 	return &Service{repository: repository}
 }
+ 
